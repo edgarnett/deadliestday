@@ -19,17 +19,34 @@ Then, with [uv](https://docs.astral.sh/uv/):
 uv run python halloween_deadliest.py <folder>   # per-day child pedestrian deaths, weekday table -> site_data.json
 uv run python halloween_all.py <folder>         # all road deaths, map points -> site_data_all.json
 uv run python halloween_compare.py <folder>     # Halloween vs other days (prints)
-uv run python build_site.py                     # -> site/index.html
+uv run python local_data.py <folder>            # road deaths by state and county, last 10 years -> local_data.json
+uv run python reps_data.py                      # current legislators -> reps.json (needs network and git)
+uv run python build_site.py                     # -> site/index.html and site/letter/<state>.json
 uv run python build_social.py                   # -> social/bluesky.png (needs Microsoft Edge)
 ```
 
 `halloween_ped_all.py` is the all-ages version of the original child-pedestrian script. The `site_data*.json` files are checked in, so `build_site.py` runs without the zips.
 
-The site is a single self-contained file, `site/index.html`, copied to `deploy/` along with `og.png`.
+The site is `site/index.html` plus one small JSON file per state in `site/letter/`, which the letter tool loads on demand. Copy both to `deploy/`, which also holds `og.png`, (`cp site/index.html deploy/ && cp -r site/letter deploy/`).
 
 ## Deploy
 
-The live site is a Cloudflare Worker that serves the files in `deploy/` (see `wrangler.jsonc`). It is connected to this repo through Cloudflare Workers Builds, so a merge to `main` publishes `deploy/` within a minute or two. Pushes to any other branch, including pull request branches, only build a preview on a workers.dev link, which Cloudflare posts on the pull request; nothing goes live until the pull request is merged. There is no build step on Cloudflare: after changing the site, run `build_site.py` and copy `site/index.html` into `deploy/` before committing.
+The live site is a Cloudflare Worker that serves the files in `deploy/` (see `wrangler.jsonc`). It is connected to this repo through Cloudflare Workers Builds, so a merge to `main` publishes `deploy/` within a minute or two. Pushes to any other branch, including pull request branches, only build a preview on a workers.dev link, which Cloudflare posts on the pull request; nothing goes live until the pull request is merged. There is no build step on Cloudflare: after changing the site, run `build_site.py` and copy `site/index.html` and `site/letter/` into `deploy/` before committing.
+
+## Letter tool
+
+The "Write to your representatives" section turns a street address into an editable letter:
+
+1. The browser sends the address to the [U.S. Census geocoder](https://geocoding.geo.census.gov/geocoder/Geocoding_Services_API.html) (free, no key; called with JSONP because it does not allow CORS). It returns the county, congressional district and state legislative districts. A ZIP code alone does not geocode; without an address the user can pick a state and get statewide figures and senators.
+2. The page loads `letter/<state>.json`: FARS deaths for the state and each county, 2015–2024 (`local_data.py`), plus members of Congress from [congress-legislators](https://github.com/unitedstates/congress-legislators) and state legislators from [Open States](https://github.com/openstates/people) (`reps_data.py`).
+3. The letter cites only figures from those files and the site's own Halloween data. Tests check that every number in a drafted letter comes from the data (`node --test tests/*.test.mjs`, `uv run pytest`).
+
+Maintenance:
+
+- Rerun `reps_data.py` and `build_site.py` when legislators change, and at least when a new Congress is sworn in (next: January 3, 2027).
+- `GEOCODER_VINTAGE` in `reps_data.py` pins the geocoder vintage whose congressional districts match the sitting Congress, because the default vintage switches to the next Congress's lines before it takes office. If the lines do not match, the page leaves out the House member rather than guess.
+- Connecticut's current Census counties are planning regions, while FARS still codes the old eight counties, so Connecticut letters use statewide figures. The same fallback applies to any county code FARS does not have.
+- State legislative districts are matched by name. Most states use plain numbers; New Hampshire floterial districts and a few oddly named districts may not match, in which case the page says so.
 
 ## Method notes
 
