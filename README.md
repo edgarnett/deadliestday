@@ -27,7 +27,11 @@ uv run python build_social.py                   # -> social/bluesky.png (needs M
 
 `halloween_ped_all.py` is the all-ages version of the original child-pedestrian script. The `site_data*.json` files are checked in, so `build_site.py` runs without the zips.
 
-The site is `site/index.html` plus one small JSON file per state in `site/letter/`, which the letter tool loads on demand. Copy both to `deploy/` (`cp site/index.html deploy/ && cp -r site/letter deploy/`).
+The site is `site/index.html` plus one small JSON file per state in `site/letter/`, which the letter tool loads on demand. Copy both to `deploy/`, which also holds `og.png`, (`cp site/index.html deploy/ && cp -r site/letter deploy/`).
+
+## Deploy
+
+The live site is a Cloudflare Worker that serves the files in `deploy/` (see `wrangler.jsonc`). It is connected to this repo through Cloudflare Workers Builds, so a merge to `main` publishes `deploy/` within a minute or two. Pushes to any other branch, including pull request branches, only build a preview on a workers.dev link, which Cloudflare posts on the pull request; nothing goes live until the pull request is merged. There is no build step on Cloudflare: after changing the site, run `build_site.py` and copy `site/index.html` and `site/letter/` into `deploy/` before committing.
 
 ## Letter tool
 
