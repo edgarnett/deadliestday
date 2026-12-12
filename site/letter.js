@@ -16,7 +16,12 @@ function parseGeocode(json,congress){
   const st=(g.States||[])[0],co=(g.Counties||[])[0];
   const cd=first(/^\d+(st|nd|rd|th) Congressional Districts$/);
   let house=null,cdCongress=null;
-  if(cd){cdCongress=parseInt(cd.key,10);const code=cd.rec["CD"+cdCongress];house=code==null?null:parseInt(code,10);}
+  if(cd){
+    cdCongress=parseInt(cd.key,10);
+    // GEOID is state FIPS + 2-digit district ("0901"; "00" = at large). Some vintages also carry a CDnnn field.
+    const code=cd.rec["CD"+cdCongress]!=null?cd.rec["CD"+cdCongress]:(cd.rec.GEOID&&cd.rec.GEOID.length===4?cd.rec.GEOID.slice(2):null);
+    house=code==null||!/^\d+$/.test(code)?null:parseInt(code,10);
+  }
   const up=first(/State Legislative Districts - Upper$/),lo=first(/State Legislative Districts - Lower$/);
   const fips=st?st.STATE:(co?co.STATE:null);
   return {
@@ -205,7 +210,7 @@ function contactLinks(r){
 function current(){const x=document.querySelector("input[name=l-to]:checked");return x?recs[+x.value]:null;}
 function draft(){
   const r=current();
-  $("l-text").value=draftLetter({fig,recipient:r,halloween:hal,name:$("l-name").value.trim(),address:geo&&(geo.typed||geo.address)});
+  $("l-text").value=draftLetter({fig,recipient:r,halloween:hal,address:geo&&(geo.typed||geo.address)});
   $("l-email").hidden=!(r&&r.email);$("l-form").hidden=!(r&&r.contact_form);
 }
 async function copy(){try{await navigator.clipboard.writeText($("l-text").value);return true;}catch(e){$("l-text").select();return document.execCommand&&document.execCommand("copy");}}
@@ -213,7 +218,6 @@ function toast(msg){const t=document.querySelector(".toast");if(t){t.textContent
 
 $("l-find").onsubmit=findAddress;
 $("l-state").onchange=pickState;
-$("l-name").oninput=()=>{if(fig)draft();};
 $("l-copy").onclick=async()=>{if(await copy())toast("Letter copied.");};
 $("l-email").onclick=()=>{const r=current();if(!r||!r.email)return;
   location.href="mailto:"+encodeURIComponent(r.email)+"?subject="+encodeURIComponent("Road safety in "+(fig.kind==="county"?fig.area:fig.stateName))+"&body="+encodeURIComponent($("l-text").value);};

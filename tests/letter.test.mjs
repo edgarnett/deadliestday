@@ -37,6 +37,15 @@ test("parseGeocode reads state, county and districts from a Census response", ()
   assert.equal(g.address, "1315 10TH ST, SACRAMENTO, CA, 95814");
 });
 
+test("parseGeocode reads the district from GEOID or from a CDnnn field", () => {
+  const j = fixture("geocode_sacramento.json");
+  const cd = j.result.addressMatches[0].geographies["119th Congressional Districts"][0];
+  assert.equal(cd.CD119, undefined);  // the ACS2025 vintage has no CD119 field, only GEOID
+  assert.equal(L.parseGeocode(j, 119).house, 7);
+  cd.GEOID = "0900"; assert.equal(L.parseGeocode(j, 119).house, 0);  // at large
+  cd.CD119 = "05"; assert.equal(L.parseGeocode(j, 119).house, 5);
+});
+
 test("parseGeocode flags district lines from a different Congress", () => {
   const g = L.parseGeocode(fixture("geocode_sacramento.json"), 120);
   assert.equal(g.houseMatches, false);
