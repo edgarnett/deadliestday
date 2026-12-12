@@ -1,0 +1,12 @@
+// Cloudflare deploy config for deadliestday.org.
+// The site is a static-assets Worker: everything in deploy/ is served as-is.
+// Workers Builds deploys this on every push to main. It replaces "name" with the
+// name of the Worker connected in the dashboard, so the value here is only a default.
+{
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "tiny-frog-2cc0",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./deploy"
+  }
+}
