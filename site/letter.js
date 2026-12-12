@@ -144,7 +144,14 @@ const ASKS={
   state:"I urge you to introduce or support a bill based on the model Intelligent Speed Assistance Act, which the American Association of Motor Vehicle Administrators approved in January 2026. It would require drivers convicted of extreme or repeated speeding to drive only vehicles fitted with a device that keeps them from exceeding the speed limit.",
   general:"I urge you to support measures that protect people walking and cycling, such as street redesigns, lower speeds, and speed-limiting devices for drivers convicted of extreme speeding.",
 };
-function askFor(r){return r&&ASKS[r.level]?ASKS[r.level]:ASKS.general;}
+const ASK_LINKS={
+  federal:[["S. 1953","https://www.congress.gov/bill/119th-congress/senate-bill/1953"],["H.R. 3712","https://www.congress.gov/bill/119th-congress/house-bill/3712"]],
+  state:[["Model Intelligent Speed Assistance Act (AAMVA, PDF)","https://aamva.org/getmedia/ae61f86e-db62-4030-9cf9-a908152d3550/Model-Intelligent-Speed-Assistance-Act-2026.pdf"]],
+};
+function askFor(r){
+  const lv=r&&ASKS[r.level]?r.level:"general",links=ASK_LINKS[lv];
+  return ASKS[lv]+(links?" The text is at "+links.map(l=>l[1]).join(" and ")+".":"");
+}
 function halloweenFigures(pedcal,years){
   if(!pedcal||!years||!years.length)return null;
   const h=pedcal.find(d=>d.md==="10-31");if(!h)return null;
@@ -153,7 +160,7 @@ function halloweenFigures(pedcal,years){
   return {kids:h.kids,next,from:years[0].year,to:years[years.length-1].year};
 }
 
-const api={ASKS,askFor,STATES,parseGeocode,normDistrict,matchDistrict,recipients,roleName,salutation,figures,draftLetter,halloweenFigures};
+const api={ASKS,ASK_LINKS,askFor,STATES,parseGeocode,normDistrict,matchDistrict,recipients,roleName,salutation,figures,draftLetter,halloweenFigures};
 if(typeof module!=="undefined"&&module.exports)module.exports=api;
 root.DDLetter=api;
 if(typeof document==="undefined"||!document.getElementById("letter"))return;
@@ -219,6 +226,8 @@ function current(){const x=document.querySelector("input[name=l-to]:checked");re
 function draft(){
   const r=current();
   $("l-text").value=draftLetter({fig,recipient:r,halloween:hal,address:geo&&(geo.typed||geo.address)});
+  const links=ASK_LINKS[r&&r.level];
+  $("l-ask").innerHTML=links?"The letter asks for: "+links.map(l=>`<a href="${esc(l[1])}" target="_blank" rel="noopener">${esc(l[0])}</a>`).join(" · "):"";
   $("l-email").hidden=!(r&&r.email);$("l-form").hidden=!(r&&r.contact_form);
 }
 async function copy(){try{await navigator.clipboard.writeText($("l-text").value);return true;}catch(e){$("l-text").select();return document.execCommand&&document.execCommand("copy");}}

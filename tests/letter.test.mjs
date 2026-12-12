@@ -132,7 +132,7 @@ test("draftLetter cites only numbers from the data", () => {
     ...Object.values(f.total), ...Object.values(f.first), ...Object.values(f.last),
     f.stateTotal.all, f.stateTotal.ped, f.from, f.to, f.to - f.from + 1,
     hal.kids, hal.next, hal.from, hal.to, 18, 30, 1,
-    ...numbersIn(L.ASKS.federal),  // bill numbers and dates in the fixed ask, checked by hand against govinfo.gov
+    ...numbersIn(L.askFor({ level: "federal" })),  // bill numbers and dates in the fixed ask, checked by hand against govinfo.gov
   ]);
   for (const n of numbersIn(text)) assert.ok(allowed.has(n), `unexpected number ${n} in letter`);
   assert.match(text, /^Dear Senator Padilla,/);
@@ -187,5 +187,7 @@ test("the ask depends on who the letter is to", () => {
   assert.match(st, /model Intelligent Speed Assistance Act/);
   assert.doesNotMatch(st, /Complete Streets Act/);
   assert.equal(L.askFor(null), L.ASKS.general);
+  assert.match(fed, /https:\/\/www\.congress\.gov\/bill\/119th-congress\/senate-bill\/1953/);
+  assert.match(st, /https:\/\/aamva\.org\/getmedia\/.*Model-Intelligent-Speed-Assistance-Act-2026\.pdf/);
   assert.match(none, /speed-limiting devices/);
 });
