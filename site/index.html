@@ -218,6 +218,7 @@
       <div class="recips" id="l-recips"></div>
       <h3>Your letter</h3>
       <p class="sub">Every figure comes from NHTSA's FARS data for your area. Edit anything before you send it.</p>
+      <p class="sub" id="l-ask"></p>
       <textarea id="l-text" aria-label="Letter text" spellcheck="true"></textarea>
       <div class="row">
         <button class="primary" id="l-copy" type="button">Copy letter</button>
@@ -652,7 +653,7 @@ function draftLetter(o){
     L.push(`Children on foot are especially at risk. Nationally, ${num(h.kids)} children were killed as pedestrians on Halloween from ${h.from} to ${h.to}, more than on any other day of the year; the next-deadliest day had ${num(h.next)}.`);
   }
   L.push("");
-  L.push("These deaths are not inevitable. I urge you to support measures that protect people walking and cycling, such as street redesigns, lower speeds, automatic emergency braking and speed limiters in new vehicles, and more car-free spaces.");
+  L.push("These deaths are not inevitable. "+askFor(r));
   L.push("");
   L.push("Thank you for your attention to this.");
   L.push("");
@@ -663,6 +664,21 @@ function draftLetter(o){
   L.push(`Source: NHTSA Fatality Analysis Reporting System (FARS), ${f.from}–${f.to}, counting people who died within 30 days of a crash, by crash location. See deadliestday.org.`);
   return L.join("\n");
 }
+// The specific ask, by level of government. Bill numbers are for the 119th Congress (2025-2026);
+// bills not passed by January 3, 2027 must be reintroduced, so check and update these then.
+const ASKS={
+  federal:"I urge you to support the Complete Streets Act of 2025 (S. 1953 in the Senate, H.R. 3712 in the House), which would require every state to spend 5 percent of its federal highway funds on grants for safer streets and would set federal design standards for new projects in metropolitan areas. I also ask you to include its provisions in the next surface transportation reauthorization.",
+  state:"I urge you to introduce or support a bill based on the model Intelligent Speed Assistance Act, which the American Association of Motor Vehicle Administrators approved in January 2026. It would require drivers convicted of extreme or repeated speeding to drive only vehicles fitted with a device that keeps them from exceeding the speed limit.",
+  general:"I urge you to support measures that protect people walking and cycling, such as street redesigns, lower speeds, and speed-limiting devices for drivers convicted of extreme speeding.",
+};
+const ASK_LINKS={
+  federal:[["S. 1953","https://www.congress.gov/bill/119th-congress/senate-bill/1953"],["H.R. 3712","https://www.congress.gov/bill/119th-congress/house-bill/3712"]],
+  state:[["Model Intelligent Speed Assistance Act (AAMVA, PDF)","https://aamva.org/getmedia/ae61f86e-db62-4030-9cf9-a908152d3550/Model-Intelligent-Speed-Assistance-Act-2026.pdf"]],
+};
+function askFor(r){
+  const lv=r&&ASKS[r.level]?r.level:"general",links=ASK_LINKS[lv];
+  return ASKS[lv]+(links?" The text is at "+links.map(l=>l[1]).join(" and ")+".":"");
+}
 function halloweenFigures(pedcal,years){
   if(!pedcal||!years||!years.length)return null;
   const h=pedcal.find(d=>d.md==="10-31");if(!h)return null;
@@ -671,7 +687,7 @@ function halloweenFigures(pedcal,years){
   return {kids:h.kids,next,from:years[0].year,to:years[years.length-1].year};
 }
 
-const api={STATES,parseGeocode,normDistrict,matchDistrict,recipients,roleName,salutation,figures,draftLetter,halloweenFigures};
+const api={ASKS,ASK_LINKS,askFor,STATES,parseGeocode,normDistrict,matchDistrict,recipients,roleName,salutation,figures,draftLetter,halloweenFigures};
 if(typeof module!=="undefined"&&module.exports)module.exports=api;
 root.DDLetter=api;
 if(typeof document==="undefined"||!document.getElementById("letter"))return;
@@ -737,6 +753,8 @@ function current(){const x=document.querySelector("input[name=l-to]:checked");re
 function draft(){
   const r=current();
   $("l-text").value=draftLetter({fig,recipient:r,halloween:hal,address:geo&&(geo.typed||geo.address)});
+  const links=ASK_LINKS[r&&r.level];
+  $("l-ask").innerHTML=links?"The letter asks for: "+links.map(l=>`<a href="${esc(l[1])}" target="_blank" rel="noopener">${esc(l[0])}</a>`).join(" · "):"";
   $("l-email").hidden=!(r&&r.email);$("l-form").hidden=!(r&&r.contact_form);
 }
 async function copy(){try{await navigator.clipboard.writeText($("l-text").value);return true;}catch(e){$("l-text").select();return document.execCommand&&document.execCommand("copy");}}

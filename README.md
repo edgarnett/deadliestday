@@ -43,6 +43,7 @@ The "Write to your representatives" section turns a street address into an edita
 
 Maintenance:
 
+- The letter's specific asks are in `ASKS` in `site/letter.js`: the Complete Streets Act of 2025 (S. 1953 / H.R. 3712, 119th Congress) for members of Congress, and AAMVA's model Intelligent Speed Assistance Act (approved January 2026) for state legislators. Bills in the 119th Congress die on January 3, 2027; update the bill numbers once they are reintroduced.
 - Rerun `reps_data.py` and `build_site.py` when legislators change, and at least when a new Congress is sworn in (next: January 3, 2027).
 - `GEOCODER_VINTAGE` in `reps_data.py` pins the geocoder vintage whose congressional districts match the sitting Congress, because the default vintage switches to the next Congress's lines before it takes office. If the lines do not match, the page leaves out the House member rather than guess.
 - Connecticut's current Census counties are planning regions, while FARS still codes the old eight counties, so Connecticut letters use statewide figures. The same fallback applies to any county code FARS does not have.
