@@ -127,11 +127,12 @@ function numbersIn(text) {
 test("draftLetter cites only numbers from the data", () => {
   const f = L.figures(FILE, "06067", "Sacramento County");
   const hal = { kids: 80, next: 43, from: 2000, to: 2024 };
-  const text = L.draftLetter({ fig: f, recipient: { role: "U.S. Senator", last: "Padilla" }, halloween: hal, name: "Pat Doe", address: "1 MAIN ST" });
+  const text = L.draftLetter({ fig: f, recipient: { role: "U.S. Senator", last: "Padilla", level: "federal" }, halloween: hal, name: "Pat Doe", address: "1 MAIN ST" });
   const allowed = new Set([
     ...Object.values(f.total), ...Object.values(f.first), ...Object.values(f.last),
     f.stateTotal.all, f.stateTotal.ped, f.from, f.to, f.to - f.from + 1,
     hal.kids, hal.next, hal.from, hal.to, 18, 30, 1,
+    ...numbersIn(L.ASKS.federal),  // bill numbers and dates in the fixed ask, checked by hand against govinfo.gov
   ]);
   for (const n of numbersIn(text)) assert.ok(allowed.has(n), `unexpected number ${n} in letter`);
   assert.match(text, /^Dear Senator Padilla,/);
@@ -174,4 +175,17 @@ test("generated state files work end to end (California)", () => {
   const f = L.figures(ca, g.county.geoid, g.county.name);
   assert.equal(f.kind, "county");
   assert.equal(f.total.all, ca.counties["06067"].y.reduce((s, y) => s + y[0], 0));
+});
+
+test("the ask depends on who the letter is to", () => {
+  const f = L.figures(FILE, "06067", "Sacramento County");
+  const fed = L.draftLetter({ fig: f, recipient: { role: "U.S. Senator", last: "Padilla", level: "federal" } });
+  const st = L.draftLetter({ fig: f, recipient: { role: "State Senator", last: "Ashby", level: "state" } });
+  const none = L.draftLetter({ fig: f, recipient: null });
+  assert.match(fed, /Complete Streets Act of 2025 \(S\. 1953 in the Senate, H\.R\. 3712 in the House\)/);
+  assert.doesNotMatch(fed, /Intelligent Speed Assistance/);
+  assert.match(st, /model Intelligent Speed Assistance Act/);
+  assert.doesNotMatch(st, /Complete Streets Act/);
+  assert.equal(L.askFor(null), L.ASKS.general);
+  assert.match(none, /speed-limiting devices/);
 });

@@ -652,7 +652,7 @@ function draftLetter(o){
     L.push(`Children on foot are especially at risk. Nationally, ${num(h.kids)} children were killed as pedestrians on Halloween from ${h.from} to ${h.to}, more than on any other day of the year; the next-deadliest day had ${num(h.next)}.`);
   }
   L.push("");
-  L.push("These deaths are not inevitable. I urge you to support measures that protect people walking and cycling, such as street redesigns, lower speeds, automatic emergency braking and speed limiters in new vehicles, and more car-free spaces.");
+  L.push("These deaths are not inevitable. "+askFor(r));
   L.push("");
   L.push("Thank you for your attention to this.");
   L.push("");
@@ -663,6 +663,14 @@ function draftLetter(o){
   L.push(`Source: NHTSA Fatality Analysis Reporting System (FARS), ${f.from}–${f.to}, counting people who died within 30 days of a crash, by crash location. See deadliestday.org.`);
   return L.join("\n");
 }
+// The specific ask, by level of government. Bill numbers are for the 119th Congress (2025-2026);
+// bills not passed by January 3, 2027 must be reintroduced, so check and update these then.
+const ASKS={
+  federal:"I urge you to support the Complete Streets Act of 2025 (S. 1953 in the Senate, H.R. 3712 in the House), which would require every state to spend 5 percent of its federal highway funds on grants for safer streets and would set federal design standards for new projects in metropolitan areas. I also ask you to include its provisions in the next surface transportation reauthorization.",
+  state:"I urge you to introduce or support a bill based on the model Intelligent Speed Assistance Act, which the American Association of Motor Vehicle Administrators approved in January 2026. It would require drivers convicted of extreme or repeated speeding to drive only vehicles fitted with a device that keeps them from exceeding the speed limit.",
+  general:"I urge you to support measures that protect people walking and cycling, such as street redesigns, lower speeds, and speed-limiting devices for drivers convicted of extreme speeding.",
+};
+function askFor(r){return r&&ASKS[r.level]?ASKS[r.level]:ASKS.general;}
 function halloweenFigures(pedcal,years){
   if(!pedcal||!years||!years.length)return null;
   const h=pedcal.find(d=>d.md==="10-31");if(!h)return null;
@@ -671,7 +679,7 @@ function halloweenFigures(pedcal,years){
   return {kids:h.kids,next,from:years[0].year,to:years[years.length-1].year};
 }
 
-const api={STATES,parseGeocode,normDistrict,matchDistrict,recipients,roleName,salutation,figures,draftLetter,halloweenFigures};
+const api={ASKS,askFor,STATES,parseGeocode,normDistrict,matchDistrict,recipients,roleName,salutation,figures,draftLetter,halloweenFigures};
 if(typeof module!=="undefined"&&module.exports)module.exports=api;
 root.DDLetter=api;
 if(typeof document==="undefined"||!document.getElementById("letter"))return;
