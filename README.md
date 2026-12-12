@@ -29,7 +29,7 @@ The site is a single self-contained file, `site/index.html`, copied to `deploy/`
 
 ## Deploy
 
-The live site is a Cloudflare Worker that serves the files in `deploy/` (see `wrangler.jsonc`). It is connected to this repo through Cloudflare Workers Builds, so every push or merge to `main` publishes `deploy/` within a minute or two. There is no build step on Cloudflare: after changing the site, run `build_site.py` and copy `site/index.html` into `deploy/` before committing.
+The live site is a Cloudflare Worker that serves the files in `deploy/` (see `wrangler.jsonc`). It is connected to this repo through Cloudflare Workers Builds, so a merge to `main` publishes `deploy/` within a minute or two. Pushes to any other branch, including pull request branches, only build a preview on a workers.dev link, which Cloudflare posts on the pull request; nothing goes live until the pull request is merged. There is no build step on Cloudflare: after changing the site, run `build_site.py` and copy `site/index.html` into `deploy/` before committing.
 
 ## Method notes
 
