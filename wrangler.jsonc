@@ -11,5 +11,7 @@
   "preview_urls": true,
   "assets": {
     "directory": "./deploy"
-  }
+  },
+  // Required by `wrangler preview`, which builds the pull request previews. Empty is fine.
+  "previews": {}
 }
