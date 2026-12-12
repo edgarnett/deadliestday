@@ -16,7 +16,12 @@ function parseGeocode(json,congress){
   const st=(g.States||[])[0],co=(g.Counties||[])[0];
   const cd=first(/^\d+(st|nd|rd|th) Congressional Districts$/);
   let house=null,cdCongress=null;
-  if(cd){cdCongress=parseInt(cd.key,10);const code=cd.rec["CD"+cdCongress];house=code==null?null:parseInt(code,10);}
+  if(cd){
+    cdCongress=parseInt(cd.key,10);
+    // GEOID is state FIPS + 2-digit district ("0901"; "00" = at large). Some vintages also carry a CDnnn field.
+    const code=cd.rec["CD"+cdCongress]!=null?cd.rec["CD"+cdCongress]:(cd.rec.GEOID&&cd.rec.GEOID.length===4?cd.rec.GEOID.slice(2):null);
+    house=code==null||!/^\d+$/.test(code)?null:parseInt(code,10);
+  }
   const up=first(/State Legislative Districts - Upper$/),lo=first(/State Legislative Districts - Lower$/);
   const fips=st?st.STATE:(co?co.STATE:null);
   return {
