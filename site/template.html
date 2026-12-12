@@ -85,6 +85,19 @@
   .tools button[data-act=share]:hover { background:var(--series-2); }
   section.card { scroll-margin-top:16px; }
   @media (max-width:640px) { .tools { float:none; margin:0 0 10px; } }
+  #letter input[type=text], #letter select, #letter textarea { font:inherit; font-size:15px; color:var(--text-primary); background:var(--surface-2); border:1px solid var(--grid); border-radius:8px; padding:8px 10px; }
+  #letter textarea { width:100%; min-height:420px; line-height:1.5; resize:vertical; font-family:var(--serif); }
+  #letter form { display:flex; gap:8px; flex-wrap:wrap; margin:0 0 8px; }
+  #letter form input { flex:1 1 320px; }
+  #letter .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin:10px 0; }
+  #letter .recips { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:8px; margin:8px 0 14px; }
+  #letter .recip { display:flex; gap:10px; align-items:flex-start; background:var(--surface-2); border:1px solid var(--grid); border-radius:10px; padding:10px 12px; cursor:pointer; }
+  #letter .recip small { color:var(--text-secondary); }
+  #letter .recip a { color:var(--text-secondary); }
+  #letter .err { color:var(--glow); }
+  #letter h3 { font-size:15px; margin:16px 0 4px; }
+  #letter button.primary { border-color:var(--series-2); color:var(--text-primary); }
+  #letter button.primary:hover { background:var(--series-2); }
   footer { color:var(--text-muted); font-size:13px; margin:28px 0 56px; }
   footer b { color:var(--text-secondary); }
   footer a { color:var(--text-secondary); }
@@ -189,6 +202,32 @@
     <div class="legend chips" id="ulegend"></div>
     <svg id="users" viewBox="0 0 900 340" role="img" aria-label="Stacked bars of US road deaths per year by type of road user"></svg>
     <p class="note" id="usernote"></p>
+  </section>
+
+  <section class="card" id="letter">
+    <h2>Write to your representatives</h2>
+    <p class="sub">Enter your street address to see road deaths in your county from federal crash records, find your members of Congress and state legislators, and get a letter you can edit and send. Your address goes only to the U.S. Census Bureau's geocoder to find your districts; this site does not store it.</p>
+    <form id="l-find">
+      <input type="text" id="l-addr" autocomplete="street-address" placeholder="Street address, city, state (e.g. 1315 10th St, Sacramento, CA)" aria-label="Your street address">
+      <button class="primary" type="submit">Find my representatives</button>
+    </form>
+    <div class="row"><span class="sub" style="margin:0">No street address?</span><select id="l-state" aria-label="Your state"></select></div>
+    <p class="sub" id="l-status" role="status" aria-live="polite"></p>
+    <div id="l-out" hidden>
+      <h3>Choose who to write to</h3>
+      <div class="recips" id="l-recips"></div>
+      <div class="row"><input type="text" id="l-name" autocomplete="name" placeholder="Your name, for the signature" aria-label="Your name"></div>
+      <h3>Your letter</h3>
+      <p class="sub">Every figure comes from NHTSA's FARS data for your area. Edit anything before you send it.</p>
+      <textarea id="l-text" aria-label="Letter text" spellcheck="true"></textarea>
+      <div class="row">
+        <button class="primary" id="l-copy" type="button">Copy letter</button>
+        <button id="l-form" type="button" hidden>Copy and open contact form</button>
+        <button id="l-email" type="button" hidden>Open in email</button>
+        <button id="l-dl" type="button">Download .txt</button>
+      </div>
+      <p class="sub">Members of Congress take messages through their own web forms, and most check that you live in their district. Representatives' details come from the <a href="https://github.com/unitedstates/congress-legislators">congress-legislators</a> project and <a href="https://openstates.org">Open States</a>; check them against your legislature's website.</p>
+    </div>
   </section>
 
   <footer>
@@ -373,6 +412,7 @@ drawWk("kids");tabs(["t-kids","t-all"],id=>drawWk(id==="t-kids"?"kids":"all"));
   b.onclick=()=>{w.hidden=!w.hidden;b.textContent=w.hidden?"Show data table":"Hide data table";b.setAttribute("aria-expanded",!w.hidden);};
 })();
 __SHARE__
+__LETTER__
 </script>
 </body>
 </html>
